@@ -7,6 +7,7 @@ from django.core.management.base import BaseCommand
 
 from apps.advisors.models import Advisor
 from apps.clients.models import Client, Contract
+from apps.rag.client import RagError
 from apps.rag.services import ensure_client_rag, ingest_contract
 from seed.demo import ADVISORS, CLIENTS, INSURER, POLICY_DIR, markdown_to_pdf
 
@@ -49,7 +50,11 @@ class Command(BaseCommand):
                 contract = Contract(client=client, type=c["type"], policy_number=c["policy_number"], insurer_name=INSURER)
                 contract.file.save(name, ContentFile(content), save=True)
             if not opts["no_rag"] and (contract.ingest_status != "ready" or opts["reingest"]):
-                ensure_client_rag(client)
+                try:
+                    ensure_client_rag(client)
+                except RagError as exc:
+                    self.stdout.write(self.style.WARNING(f"RAG not available for {client.name}: {exc}"))
+                    continue
                 self.stdout.write(f"ingesting {contract.policy_number} for {client.name}...")
                 ingest_contract(contract)
                 contract.refresh_from_db()
