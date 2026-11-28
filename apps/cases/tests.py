@@ -249,6 +249,9 @@ class GuardrailUnitTests(TestCase):
         self.assertTrue(promise_violation("não encontro nenhuma forma de o cobrir"))
         self.assertTrue(promise_violation("your policy does not cover laptops"))
         self.assertIsNone(promise_violation("a cláusula [AUTO-4.3] refere que ficam excluídos; o mediador confirma"))
+        self.assertIsNone(promise_violation("Your advisor will review your policy and confirm whether and how this damage is covered."))
+        self.assertIsNone(promise_violation("O mediador confirma se está coberto no seu caso."))
+        self.assertTrue(promise_violation("Don't worry, it is covered."))
 
 
 @override_settings(**TEST_SETTINGS)

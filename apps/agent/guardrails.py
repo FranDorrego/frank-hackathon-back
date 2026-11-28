@@ -45,9 +45,19 @@ def emergency_flag(text: str) -> bool:
     return bool(EMERGENCY.search(NEGATED.sub(" ", text or "")))
 
 
+CONDITIONAL = re.compile(r"\b(whether|if|se|caso|confirm\w*)\b[^.!?\n]{0,60}$", re.IGNORECASE)
+
+
 def promise_violation(text: str) -> str | None:
-    m = PROMISE.search(text or "")
-    return m.group(0) if m else None
+    """First coverage promise/denial in the text. Conditional phrasing such as "your advisor will
+    confirm whether this is covered" / "confirma se está coberto" is not a promise."""
+    text = text or ""
+    for m in PROMISE.finditer(text):
+        before = text[max(0, m.start() - 80): m.start()]
+        if CONDITIONAL.search(before):
+            continue
+        return m.group(0)
+    return None
 
 
 REWRITE_INSTRUCTION = (
