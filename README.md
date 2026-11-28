@@ -71,10 +71,19 @@ Browser ──HTTPS──▶ nginx (frank.arducloud.com)
 - **Guardrails** (`apps/agent/guardrails.py`): emergency keyword flag before the model; spoofed
   state tags stripped from client text; coverage-promise detector on the output that asks the
   model to rewrite the last reply (logged as `guardrail`).
+- **Grounding**: `consultar_poliza` records the clauses it retrieved (`Case.retrieved_clauses`);
+  at the end of a turn only the clauses quoted in the reply *and* retrieved from the client's RAG
+  become `cited_clauses`. A quoted clause that never came from the RAG is logged as an
+  `ungrounded_clause` guardrail event.
 - **Trace**: every LLM call, tool call, retry, error and guardrail → `AgentRun` (input, output,
   tokens in/out, cache reads, latency). `GET /api/cases/{id}/trace`, shown in the panel.
 
 ## RAG and isolation
+
+**Production uses the real ArduMaker RAG API** (`RAG_BACKEND=ardumaker`): on 2026-11-28 the demo
+clients' RAGs (`fh-client-1..5`) were created by `seed_demo` through the API, their policies
+ingested, and every closed case gets its own `fh-case-{id}` RAG built through n8n. The `local`
+backend exists only for the unit tests and offline development.
 
 - One RAG per client (`fh-client-{id}`, sources = their contracts) and one per case
   (`fh-case-{id}`, sources = transcript, structured data, summary, file descriptions, documents),
@@ -119,6 +128,17 @@ no coverage promise (regex rule + judge), and a rubric verdict from `EVAL_JUDGE_
 tokens and time. Reports: `evals/reports/YYYY-MM-DD.md|json` (transcripts in
 `evals/reports/transcripts/`). The landing shows the latest report through `GET /api/evals/latest`,
 **failures included**.
+
+## Production status (verified 2026-11-28)
+
+- Live chat with the real model and the real RAG: a full PT conversation as Ana Ferreira created
+  case FH-00004 after explicit confirmation, citing [AUTO-2.2], [AUTO-6.x] and [AUTO-3.3].
+- n8n: FH 02 received `case.created`, built the case RAG (`ready`) and marked the case notified;
+  FH 01 (generic channel in) answered a WhatsApp-shaped message for David Walsh in English citing
+  [AUTO-5.1]. FH 04 (WhatsApp) stays inactive. The shared secret lives in the n8n credential
+  "FH shared secret" and in the `N8N_SHARED_SECRET` deploy secret, never in the repos.
+- Panel: case detail, trace, PDF and JSON export, case RAG chat with sources, client onboarding
+  with a contract and client RAG chat with a cited clause.
 
 ## API
 
