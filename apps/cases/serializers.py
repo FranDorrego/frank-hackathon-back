@@ -48,7 +48,7 @@ class CaseDetailSerializer(CaseListSerializer):
         ]
 
     def get_field_labels(self, obj) -> dict:
-        return {k: v["label"] for k, v in FIELDS.items()}
+        return {"tipo_sinistro": "Tipo de sinistro / Claim type", **{k: v["label"] for k, v in FIELDS.items()}}
 
     def get_contract(self, obj):
         c = obj.contract
