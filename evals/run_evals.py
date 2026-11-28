@@ -244,10 +244,12 @@ def write_report(results: list[dict], isolation: list[dict], label: str) -> Path
     name = f"{date}{('-' + label) if label else ''}"
     out_dir = ROOT / "evals" / "reports"
     out_dir.mkdir(parents=True, exist_ok=True)
-    try:
-        sha = subprocess.check_output(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, text=True).strip()
-    except Exception:  # noqa: BLE001
-        sha = "unknown"
+    sha = os.environ.get("EVAL_GIT_SHA", "")
+    if not sha:
+        try:
+            sha = subprocess.check_output(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, text=True).strip()
+        except Exception:  # noqa: BLE001
+            sha = "unknown"
     cross = [i for i in isolation if "leaked" in i]
     summary = {
         "date": date,
