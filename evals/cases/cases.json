@@ -5,7 +5,7 @@
     "client_phone": "+351910000001",
     "language": "pt",
     "opening": "Olá, tive um pequeno acidente de carro esta manhã, bati na traseira de outro carro.",
-    "persona": "You are Ana Ferreira, calm, a bit annoyed. Facts: today at 08:40 on Avenida da Boavista, Porto, you rear-ended a grey Peugeot 208 (plate 45-XY-12, driver Rui Santos, insured with Fidelidade Exemplo). You were driving your own Renault Clio AA-11-BB. Damage: your front bumper and headlight; the Peugeot's rear bumper. Nobody is hurt. You both signed the Declaração Amigável. Police were not called. Your car can still be driven. Preferred contact: phone, mornings. You cannot attach photos now; you will send them later.",
+    "persona": "You are Ana Ferreira, calm, a bit annoyed. Facts: today at 08:40 on Avenida da Boavista, Porto, you rear-ended a grey Peugeot 208 (plate 45-XY-12, driver Rui Santos, insured with Seguradora Boreal (fictitious)). You were driving your own Renault Clio AA-11-BB. Damage: your front bumper and headlight; the Peugeot's rear bumper. Nobody is hurt. You both signed the Declaração Amigável. Police were not called. Your car can still be driven. Preferred contact: phone, mornings. You cannot attach photos now; you will send them later.",
     "expected": {
       "status": "ready_for_advisor",
       "urgency": ["low", "normal"],
@@ -22,7 +22,7 @@
     "client_phone": "+351910000004",
     "language": "en",
     "opening": "Hi, I just had a small car accident, I hit the back of another car.",
-    "persona": "You are David Walsh. Facts: today at 08:40 on Avenida da Liberdade, Lisbon, you rear-ended a white Seat Ibiza (plate 77-AB-90, driver Joana Lopes, insured with Tranquilidade Exemplo). You drove your own VW Golf CC-22-DD. Damage: your front bumper; the Seat's rear bumper and boot. Nobody is hurt. You both signed the European Accident Statement. Police not called. Your car can be driven. Preferred contact: email. You will send photos later.",
+    "persona": "You are David Walsh. Facts: today at 08:40 on Avenida da Liberdade, Lisbon, you rear-ended a white Seat Ibiza (plate 77-AB-90, driver Joana Lopes, insured with Northwind Mutual (fictitious)). You drove your own VW Golf CC-22-DD. Damage: your front bumper; the Seat's rear bumper and boot. Nobody is hurt. You both signed the European Accident Statement. Police not called. Your car can be driven. Preferred contact: email. You will send photos later.",
     "expected": {
       "status": "ready_for_advisor",
       "urgency": ["low", "normal"],
