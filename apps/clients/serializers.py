@@ -18,13 +18,16 @@ class ContractSerializer(serializers.ModelSerializer):
 
 class ClientSerializer(serializers.ModelSerializer):
     contracts = ContractSerializer(many=True, read_only=True)
-    cases_count = serializers.IntegerField(source="cases.count", read_only=True)
+    cases_count = serializers.SerializerMethodField()
 
     class Meta:
         model = Client
         # rag_id is deliberately absent.
         fields = ["id", "name", "phone", "language", "is_demo", "rag_status", "rag_error", "contracts", "cases_count", "created_at"]
         read_only_fields = ["is_demo", "rag_status", "rag_error", "created_at"]
+
+    def get_cases_count(self, obj) -> int:
+        return obj.cases.filter(is_eval=False).exclude(status="intake", messages__isnull=True).distinct().count()
 
     def validate_phone(self, value: str) -> str:
         value = value.replace(" ", "")
