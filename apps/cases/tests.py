@@ -16,6 +16,7 @@ from rest_framework.test import APIClient
 from apps.agent import loop
 from apps.agent.tools import ToolContext, run_tool
 from apps.cases.models import AgentRun, Case
+from apps.cases.models import ChatSession as ChatSessionModel
 from apps.channels.base import open_session
 from apps.clients.models import Client
 from apps.rag import client as rag_client
@@ -264,3 +265,20 @@ class GroundingTests(DemoDataMixin, TestCase):
         self.assertEqual([c["clause"] for c in session.case.cited_clauses], ["AUTO-3.2"])
         self.assertTrue(len(session.case.retrieved_clauses) >= 1)
         self.assertTrue(AgentRun.objects.filter(case=session.case, tool_name="ungrounded_clause").exists())
+
+
+@override_settings(**TEST_SETTINGS, DEMO_RATE_LIMIT="sessions_per_ip_hour=2,messages_per_session=1,messages_per_ip_day=100")
+class RateLimitTests(DemoDataMixin, TestCase):
+    def test_sessions_per_ip(self):
+        web = APIClient()
+        codes = [web.post("/api/chat/session", {"phone": "+351910000001"}, format="json", REMOTE_ADDR="10.0.0.9").status_code for _ in range(3)]
+        self.assertEqual(codes, [200, 200, 429])
+
+    def test_messages_per_session(self):
+        web = APIClient()
+        s = web.post("/api/chat/session", {"phone": "+351910000001"}, format="json", REMOTE_ADDR="10.0.0.8").json()
+        session = ChatSessionModel.objects.get(token=s["session_token"])
+        session.turns = 1
+        session.save()
+        r = web.post("/api/chat/message", {"session_token": s["session_token"], "text": "olá"}, format="json", REMOTE_ADDR="10.0.0.8")
+        self.assertEqual(r.status_code, 429)
