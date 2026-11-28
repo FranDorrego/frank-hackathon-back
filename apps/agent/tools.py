@@ -37,9 +37,9 @@ def consultar_poliza(ctx: ToolContext, pregunta: str) -> dict:
     for f in fragments:
         results.append({"documento": f.source, "clausulas": f.clauses, "texto": f.text[:1200]})
         for clause in f.clauses:
-            if not any(c.get("clause") == clause for c in case.cited_clauses):
-                case.cited_clauses.append({"clause": clause, "source": f.source, "question": pregunta[:200]})
-    case.save(update_fields=["cited_clauses", "updated_at"])
+            if not any(c.get("clause") == clause for c in case.retrieved_clauses):
+                case.retrieved_clauses.append({"clause": clause, "source": f.source, "question": pregunta[:200]})
+    case.save(update_fields=["retrieved_clauses", "updated_at"])
     if not results:
         return {"resultados": [], "nota": "Nothing found in the client's policy for this question."}
     return {"resultados": results}

@@ -22,7 +22,8 @@ class Case(models.Model):
     data = models.JSONField(default=dict, blank=True)
     summary = models.TextField(blank=True)
     missing_fields = models.JSONField(default=list, blank=True)
-    cited_clauses = models.JSONField(default=list, blank=True)
+    cited_clauses = models.JSONField(default=list, blank=True)  # clauses the agent actually quoted to the client
+    retrieved_clauses = models.JSONField(default=list, blank=True)  # clauses returned by consultar_poliza
     requested_documents = models.JSONField(default=list, blank=True)
     escalation_reason = models.TextField(blank=True)
     # Agent memory: the exact Messages API history (append-only) and the frozen system prompt.

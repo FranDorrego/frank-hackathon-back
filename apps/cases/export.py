@@ -23,6 +23,7 @@ def case_as_dict(case) -> dict:
         "data": case.data,
         "missing_fields": case.missing_fields,
         "cited_clauses": case.cited_clauses,
+        "retrieved_clauses": case.retrieved_clauses,
         "requested_documents": case.requested_documents,
         "escalation_reason": case.escalation_reason,
         "files": [{"kind": f.kind, "name": f.original_name, "description": f.description} for f in case.files.all()],

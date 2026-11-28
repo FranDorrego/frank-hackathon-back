@@ -43,7 +43,7 @@ class CaseDetailSerializer(CaseListSerializer):
     class Meta(CaseListSerializer.Meta):
         # rag_id, llm_messages and system_prompt are deliberately absent.
         fields = CaseListSerializer.Meta.fields + [
-            "data", "cited_clauses", "requested_documents", "escalation_reason", "rag_status", "notified_at",
+            "data", "cited_clauses", "retrieved_clauses", "requested_documents", "escalation_reason", "rag_status", "notified_at",
             "messages", "files", "field_labels", "contract", "client_phone", "intake_seconds",
         ]
 

@@ -17,6 +17,7 @@ from django.conf import settings
 from django.db import transaction
 
 from apps.cases.models import AgentRun, Message
+from apps.rag.client import clauses_in
 
 from . import guardrails
 from .llm import backoff_seconds, complete_text, is_retryable, stream_message
@@ -200,6 +201,19 @@ def run_turn(session, text: str, uploads: list[dict] | None = None, channel: str
     with transaction.atomic():
         case.refresh_from_db()
         case.llm_messages = history + new_messages
-        case.save(update_fields=["llm_messages", "updated_at"])
+        # Grounding: a clause quoted to the client counts as cited only if consultar_poliza
+        # returned it; a quoted clause that never came from the RAG is logged as a guardrail event.
+        retrieved = {c.get("clause"): c for c in case.retrieved_clauses}
+        ungrounded = []
+        for ref in clauses_in(reply):
+            if ref in retrieved:
+                if not any(c.get("clause") == ref for c in case.cited_clauses):
+                    case.cited_clauses.append({"clause": ref, "source": retrieved[ref].get("source", ""), "turn": turn})
+            else:
+                ungrounded.append(ref)
+        if ungrounded:
+            AgentRun.objects.create(case=case, turn=turn, step=98, kind="guardrail", tool_name="ungrounded_clause",
+                                    input={"clauses": ungrounded})
+        case.save(update_fields=["llm_messages", "cited_clauses", "updated_at"])
         agent_msg = Message.objects.create(case=case, channel=channel, role="agent", content=reply)
     yield {"type": "done", "message_id": agent_msg.id, "case_status": case.status, "reference": case.reference}
