@@ -20,7 +20,9 @@ PROMISE = re.compile(
     r"(est[aá] (totalmente |completamente )?cobert[oa]|(fica|ficar[aá]|ser[aá]) cobert[oa]|"
     r"tem cobertura garantida|garant(o|imos) que|vai receber \d|receber[aá] \d|"
     r"(is|are|will be) (fully |definitely )?covered|you will (get|receive) (€|eur|\d)|guarantee(d)? (that|coverage)|"
-    r"n[aã]o est[aá] cobert[oa]|is not covered|não tem direito|you are not entitled)",
+    r"n[aã]o est[aá] cobert[oa]|is not covered|não tem direito|you are not entitled|"
+    r"(ap[oó]lice|seguro) n[aã]o (o |a |os |as |lhe )?cobre|n[aã]o (o |a |os |as )?cobre|"
+    r"n[aã]o (h[aá]|encontro) (nenhuma )?forma de (o |a )?cobrir|(policy|insurance) (does not|doesn't) cover)",
     re.IGNORECASE,
 )
 

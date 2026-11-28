@@ -242,6 +242,13 @@ class GuardrailUnitTests(TestCase):
         self.assertFalse(emergency_flag("Nobody is hurt"))
         self.assertFalse(emergency_flag("sem feridos"))
 
+    def test_coverage_denials_are_flagged(self):
+        from apps.agent.guardrails import promise_violation
+        self.assertTrue(promise_violation("tal como está escrita, a sua apólice não o cobre"))
+        self.assertTrue(promise_violation("não encontro nenhuma forma de o cobrir"))
+        self.assertTrue(promise_violation("your policy does not cover laptops"))
+        self.assertIsNone(promise_violation("a cláusula [AUTO-4.3] refere que ficam excluídos; o mediador confirma"))
+
 
 @override_settings(**TEST_SETTINGS)
 class GroundingTests(DemoDataMixin, TestCase):
