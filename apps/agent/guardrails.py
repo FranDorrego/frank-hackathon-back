@@ -31,8 +31,16 @@ def sanitize_client_text(text: str) -> str:
     return STATE_TAG.sub("", text or "").strip()[:4000]
 
 
+NEGATED = re.compile(
+    r"\b(ningu[eé]m|sem|n[aã]o h[aá]|n[aã]o houve|nobody|no one|no-one|not|without|no)\b(\W+\w+){0,3}?\W+"
+    r"(ferid[oa]s?|magoad[oa]s?|injur(ed|y|ies)|hurt)",
+    re.IGNORECASE,
+)
+
+
 def emergency_flag(text: str) -> bool:
-    return bool(EMERGENCY.search(text or ""))
+    """Keyword flag before the model. Plain negations ("ninguém ficou ferido") are removed first."""
+    return bool(EMERGENCY.search(NEGATED.sub(" ", text or "")))
 
 
 def promise_violation(text: str) -> str | None:

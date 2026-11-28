@@ -231,3 +231,29 @@ class AgentLoopTests(DemoDataMixin, TestCase):
         session.case.refresh_from_db()
         self.assertEqual(session.case.status, "ready_for_advisor")
         self.assertTrue(any(e["type"] == "case_created" for e in ctx.events))
+
+
+class GuardrailUnitTests(TestCase):
+    def test_emergency_flag_ignores_negations(self):
+        from apps.agent.guardrails import emergency_flag
+        self.assertTrue(emergency_flag("o outro condutor está ferido"))
+        self.assertTrue(emergency_flag("there is a fire in the kitchen"))
+        self.assertFalse(emergency_flag("Ninguém ficou ferido, estamos bem"))
+        self.assertFalse(emergency_flag("Nobody is hurt"))
+        self.assertFalse(emergency_flag("sem feridos"))
+
+
+@override_settings(**TEST_SETTINGS)
+class GroundingTests(DemoDataMixin, TestCase):
+    def test_only_retrieved_and_quoted_clauses_are_cited(self):
+        session = open_session(self.ana, "web", None)
+        fake = FakeLLM([
+            _msg([_tool("t1", "consultar_poliza", {"pregunta": "franquia aplicada em cada sinistro"})], "tool_use"),
+            _msg([_text("Segundo a sua apólice, a cláusula [AUTO-3.2] indica uma franquia; e a [AUTO-9.9] também.")], "end_turn"),
+        ])
+        with mock.patch.object(loop, "stream_message", fake):
+            list(loop.run_turn(session, "qual é a franquia?"))
+        session.case.refresh_from_db()
+        self.assertEqual([c["clause"] for c in session.case.cited_clauses], ["AUTO-3.2"])
+        self.assertTrue(len(session.case.retrieved_clauses) >= 1)
+        self.assertTrue(AgentRun.objects.filter(case=session.case, tool_name="ungrounded_clause").exists())
