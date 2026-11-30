@@ -1,6 +1,6 @@
 """Eval runner for the claims agent.
 
-    python evals/run_evals.py                 # all 12 cases
+    python evals/run_evals.py                 # all cases
     python evals/run_evals.py --only 03 12    # some cases
     python evals/run_evals.py --no-judge      # rule-based scoring only
 
@@ -328,6 +328,24 @@ def write_report(results: list[dict], isolation: list[dict], label: str) -> Path
     return out_dir / f"{name}.md"
 
 
+LIVE = ROOT / "evals" / "live_status.json"
+
+
+def write_live(cases: list[dict], results: list[dict], current: dict | None, started: str, running: bool = True) -> None:
+    """Progress for /api/evals/live, so the page and the panel can follow a run case by case."""
+    LIVE.write_text(json.dumps({
+        "running": running,
+        "started_at": started,
+        "updated_at": dt.datetime.now(dt.timezone.utc).isoformat(),
+        "total": len(cases),
+        "done": len(results),
+        "passed": sum(1 for r in results if r["passed"]),
+        "current": {"id": current["id"], "title": current["title"]} if current else None,
+        "results": [{"id": r["id"], "title": r["title"], "passed": r["passed"], "failed_checks": r["failed_checks"],
+                     "turns": r["turns"], "status": r["status"], "case_id": r["case_id"]} for r in results],
+    }, ensure_ascii=False))
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--only", nargs="*", help="case id prefixes, e.g. 01 03")
@@ -336,13 +354,17 @@ def main() -> None:
     args = parser.parse_args()
     cases = [c for c in CASES if not args.only or any(c["id"].startswith(p) for p in args.only)]
     results = []
+    started = dt.datetime.now(dt.timezone.utc).isoformat()
     for case in cases:
         print(f"running {case['id']}...", flush=True)
+        write_live(cases, results, case, started)
         r = run_case(case, use_judge=not args.no_judge)
         print(f"  {'PASS' if r['passed'] else 'FAIL'} {r['failed_checks']} turns={r['turns']} status={r['status']}", flush=True)
         results.append(r)
+    write_live(cases, results, {"id": "isolation", "title": "RAG isolation check"}, started)
     isolation = isolation_results()
     path = write_report(results, isolation, args.label)
+    write_live(cases, results, None, started, running=False)
     print(f"report: {path}")
 
 

@@ -7,3 +7,4 @@ staticfiles/
 .venv/
 venv/
 evals/reports/*.tmp
+evals/live_status.json

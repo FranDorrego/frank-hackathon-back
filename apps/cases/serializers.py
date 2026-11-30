@@ -25,11 +25,33 @@ class CaseFileSerializer(serializers.ModelSerializer):
 class CaseListSerializer(serializers.ModelSerializer):
     reference = serializers.CharField(read_only=True)
     client_name = serializers.CharField(source="client.name", read_only=True)
+    policy_number = serializers.SerializerMethodField()
+    last_message = serializers.SerializerMethodField()
+    message_count = serializers.SerializerMethodField()
+    files_count = serializers.SerializerMethodField()
+    filled_fields = serializers.SerializerMethodField()
 
     class Meta:
         model = Case
         fields = ["id", "reference", "client", "client_name", "type", "status", "urgency", "summary",
-                  "missing_fields", "intake_started_at", "intake_finished_at", "created_at", "updated_at"]
+                  "missing_fields", "intake_started_at", "intake_finished_at", "created_at", "updated_at",
+                  "is_eval", "policy_number", "last_message", "message_count", "files_count", "filled_fields"]
+
+    def get_policy_number(self, obj) -> str:
+        return obj.contract.policy_number if obj.contract else ""
+
+    def get_last_message(self, obj):
+        m = obj.messages.order_by("-created_at", "-id").first()
+        return {"role": m.role, "content": m.content[:220], "created_at": m.created_at} if m else None
+
+    def get_message_count(self, obj) -> int:
+        return obj.messages.count()
+
+    def get_files_count(self, obj) -> int:
+        return obj.files.count()
+
+    def get_filled_fields(self, obj) -> int:
+        return sum(1 for v in (obj.data or {}).values() if v not in (None, ""))
 
 
 class CaseDetailSerializer(CaseListSerializer):

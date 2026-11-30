@@ -116,7 +116,7 @@ RAG_BACKEND=local python manage.py test apps
 ## Evals
 
 ```bash
-python evals/run_evals.py            # 12 cases, real agent, simulated client, judge
+python evals/run_evals.py            # 34 cases, real agent, simulated client, judge
 python evals/run_evals.py --only 03 12 --no-judge
 ```
 

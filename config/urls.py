@@ -7,7 +7,7 @@ from apps.advisors.views import me
 from apps.cases.views import CaseViewSet, cases_stream
 from apps.channels import internal, web
 from apps.clients.views import ClientViewSet
-from apps.evals.views import latest
+from apps.evals.views import latest, live as evals_live
 
 router = DefaultRouter(trailing_slash=False)
 router.register("clients", ClientViewSet, basename="client")
@@ -34,6 +34,7 @@ api = [
     path("internal/cases/<int:case_id>/notified", internal.notified),
     # evals
     path("evals/latest", latest),
+    path("evals/live", evals_live),
 ]
 
 urlpatterns = [

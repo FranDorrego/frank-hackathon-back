@@ -13,3 +13,14 @@ def latest(request):
     data["available"] = True
     data["file"] = reports[-1].name
     return JsonResponse(data)
+
+
+def live(request):
+    """Progress of an eval run in flight (written by evals/run_evals.py after every case)."""
+    path = settings.BASE_DIR / "evals" / "live_status.json"
+    if not path.exists():
+        return JsonResponse({"running": False})
+    try:
+        return JsonResponse(json.loads(path.read_text()))
+    except ValueError:
+        return JsonResponse({"running": False})

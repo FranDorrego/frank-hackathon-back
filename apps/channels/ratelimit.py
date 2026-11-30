@@ -7,7 +7,7 @@ from django.utils import timezone
 
 
 def limits() -> dict[str, int]:
-    out = {"sessions_per_ip_hour": 12, "messages_per_session": 40, "messages_per_ip_day": 250}
+    out = {"sessions_per_ip_hour": 80, "messages_per_session": 40, "messages_per_ip_day": 1200}
     for part in (settings.DEMO_RATE_LIMIT or "").split(","):
         if "=" in part:
             k, v = part.split("=", 1)

@@ -152,8 +152,8 @@ N8N_WEBHOOK_BASE = env("N8N_WEBHOOK_BASE")
 N8N_SHARED_SECRET = env("N8N_SHARED_SECRET")
 
 # --- Public demo -----------------------------------------------------------------------------
-# "sessions_per_ip_hour=12,messages_per_session=40,messages_per_ip_day=250"
-DEMO_RATE_LIMIT = env("DEMO_RATE_LIMIT", "sessions_per_ip_hour=12,messages_per_session=40,messages_per_ip_day=250")
+# "sessions_per_ip_hour=80,messages_per_session=40,messages_per_ip_day=1200"
+DEMO_RATE_LIMIT = env("DEMO_RATE_LIMIT", "sessions_per_ip_hour=80,messages_per_session=40,messages_per_ip_day=1200")
 DEMO_RESET_KEY = env("DEMO_RESET_KEY")
 PUBLIC_BASE_URL = env("PUBLIC_BASE_URL", "https://frank.arducloud.com")
 
