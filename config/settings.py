@@ -48,6 +48,7 @@ INSTALLED_APPS = [
     "apps.rag",
     "apps.channels",
     "apps.evals",
+    "apps.stats",
 ]
 
 MIDDLEWARE = [

@@ -8,6 +8,7 @@ from apps.cases.views import CaseViewSet, cases_stream
 from apps.channels import internal, web
 from apps.clients.views import ClientViewSet
 from apps.evals.views import latest, live as evals_live
+from apps.stats import views as stats_views
 
 router = DefaultRouter(trailing_slash=False)
 router.register("clients", ClientViewSet, basename="client")
@@ -36,6 +37,9 @@ api = [
     # evals
     path("evals/latest", latest),
     path("evals/live", evals_live),
+    # usage statistics
+    path("track", stats_views.track),
+    path("stats", stats_views.stats),
 ]
 
 urlpatterns = [
