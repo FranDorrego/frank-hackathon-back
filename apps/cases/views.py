@@ -24,10 +24,11 @@ def advisor_cases(user):
 class CaseViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, mixins.UpdateModelMixin, viewsets.GenericViewSet):
     def get_queryset(self):
         qs = advisor_cases(self.request.user)
-        if self.request.query_params.get("eval") == "only":  # the automated test conversations, live
-            qs = qs.filter(is_eval=True)
-        elif self.request.query_params.get("include_eval") != "1":
-            qs = qs.filter(is_eval=False)
+        if self.action == "list":  # a test conversation opens like any other case; only the lists are split
+            if self.request.query_params.get("eval") == "only":
+                qs = qs.filter(is_eval=True)
+            elif self.request.query_params.get("include_eval") != "1":
+                qs = qs.filter(is_eval=False)
         if s := self.request.query_params.get("status"):
             qs = qs.filter(status=s)
         if c := self.request.query_params.get("client"):
