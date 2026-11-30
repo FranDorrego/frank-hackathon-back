@@ -22,6 +22,7 @@ api = [
     path("chat/upload", web.chat_upload),
     path("demo/scenarios", web.demo_scenarios),
     path("demo/reset", web.demo_reset),
+    path("demo/live", web.demo_live),
     # panel
     path("auth/login", TokenObtainPairView.as_view()),
     path("auth/refresh", TokenRefreshView.as_view()),

@@ -25,6 +25,15 @@ MAX_UPLOAD = 10 * 1024 * 1024
 ALLOWED_MIME = ("image/jpeg", "image/png", "image/webp", "application/pdf")
 
 
+def public_clients():
+    """Clients anyone can chat as in the public demo: the seeded ones plus every client the public
+    demo advisor has created and given a policy, so a client added on the panel can be tried at once."""
+    from django.db.models import Q
+
+    return (Client.objects.filter(Q(is_demo=True) | Q(advisor__user__username=settings.DEMO_ADVISOR_USERNAME, contracts__isnull=False))
+            .distinct())
+
+
 def _json(request) -> dict:
     try:
         return json.loads(request.body or b"{}")
@@ -47,7 +56,7 @@ def _sse(event: dict) -> str:
 def chat_session(request):
     body = _json(request)
     phone = (body.get("phone") or "").replace(" ", "")
-    client = Client.objects.filter(phone=phone, is_demo=True).first()
+    client = public_clients().filter(phone=phone).first()
     if client is None:
         return JsonResponse({"error": "unknown_demo_client"}, status=404)
     ip = ratelimit.client_ip(request)
@@ -178,7 +187,7 @@ def chat_upload(request):
 
 @require_GET
 def demo_scenarios(request):
-    clients = Client.objects.filter(is_demo=True).prefetch_related("contracts").order_by("phone")
+    clients = public_clients().prefetch_related("contracts").order_by("-is_demo", "phone")
     return JsonResponse({
         "clients": [
             {
@@ -187,12 +196,40 @@ def demo_scenarios(request):
                 "phone": c.phone,
                 "language": c.language,
                 "blurb": c.demo_blurb,
+                "is_new": not c.is_demo,
                 "policies": [{"type": k.type, "number": k.policy_number, "insurer": k.insurer_name} for k in c.contracts.all()],
             }
             for c in clients
         ],
         "scenarios": SCENARIOS,
     })
+
+
+@require_GET
+def demo_live(request):
+    """What is happening in the public demo right now: the latest conversations, newest first.
+    Public and read-only; first names and a short excerpt only, demo data."""
+    from datetime import timedelta
+
+    from django.utils import timezone
+
+    since = timezone.now() - timedelta(minutes=30)
+    cases = (Case.objects.filter(is_eval=False, updated_at__gte=since, client__in=public_clients(), messages__isnull=False)
+             .distinct().select_related("client").order_by("-updated_at")[:6])
+    out = []
+    for c in cases:
+        m = c.messages.order_by("-created_at", "-id").first()
+        out.append({
+            "reference": c.reference,
+            "first_name": c.client.first_name,
+            "status": c.status,
+            "type": c.type,
+            "messages": c.messages.count(),
+            "last_role": m.role if m else "",
+            "last_text": (m.content[:110] if m else ""),
+            "updated_at": c.updated_at,
+        })
+    return JsonResponse({"chats": out, "open": sum(1 for c in out if c["status"] == "intake")})
 
 
 SCENARIOS = [

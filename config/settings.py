@@ -157,6 +157,7 @@ DEMO_RATE_LIMIT = env("DEMO_RATE_LIMIT", "sessions_per_ip_hour=80,messages_per_s
 DEMO_RESET_KEY = env("DEMO_RESET_KEY")
 PUBLIC_BASE_URL = env("PUBLIC_BASE_URL", "https://frank.arducloud.com")
 
+DEMO_ADVISOR_USERNAME = env("DEMO_ADVISOR_USERNAME", "mediador.demo")
 EVALS_REPORT_DIR = BASE_DIR / "evals" / "reports"
 
 LOGGING = {
