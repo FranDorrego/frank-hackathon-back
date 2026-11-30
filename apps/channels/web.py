@@ -207,13 +207,13 @@ def demo_scenarios(request):
 
 @require_GET
 def demo_live(request):
-    """What is happening in the public demo right now: the latest conversations, newest first.
+    """What is happening in the public demo right now: the conversations of the last 5 minutes, newest first.
     Public and read-only; first names and a short excerpt only, demo data."""
     from datetime import timedelta
 
     from django.utils import timezone
 
-    since = timezone.now() - timedelta(minutes=30)
+    since = timezone.now() - timedelta(minutes=5)  # a conversation is open for 5 minutes after its last message
     cases = (Case.objects.filter(is_eval=False, updated_at__gte=since, client__in=public_clients(), messages__isnull=False)
              .distinct().select_related("client").order_by("-updated_at")[:6])
     out = []
